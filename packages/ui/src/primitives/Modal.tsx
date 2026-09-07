@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { isDismissKey, tabbablesWithin, TRAP_CONTAINER, trapTabTarget } from "../a11y/focus-trap";
-import { createModalId, isTopmostModal, lockBodyScroll, registerModal } from "../a11y/modal-stack";
-import { accentText, type Accent } from "../tokens/accent";
+import { isDismissKey, tabbablesWithin, TRAP_CONTAINER, trapTabTarget } from "../a11y/focus-trap.js";
+import { createModalId, isTopmostModal, lockBodyScroll, registerModal } from "../a11y/modal-stack.js";
+import { accentText, type Accent } from "../tokens/accent.js";
 
 const PANEL_VARIANT: Record<Accent, string> = {
   blue: "",

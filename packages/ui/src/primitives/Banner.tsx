@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { accentText, type Accent } from "../tokens/accent";
+import { accentText, type Accent } from "../tokens/accent.js";
 
 const BORDER_CLASS: Record<Accent, string> = {
   blue: "border-sysblue/50",

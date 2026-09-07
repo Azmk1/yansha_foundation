@@ -1,73 +1,64 @@
 name: Release Packages
 
 on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
+  release:
+    types: [published]
 
-# Least privilege: contents:write is needed to attach release assets and
-# packages:write to publish to GitHub Packages. Nothing else in the
-# repository (validation lives in validate.yml) needs either.
+# Publishing uses npm's OIDC trusted publishing once the owner configures the
+# three package relationships. Release assets need contents:write; npm needs
+# id-token:write. No GitHub Packages write permission is required.
 permissions:
   contents: write
-  packages: write
+  id-token: write
 
-# A release publishes three packages and attaches assets; overlapping tag
-# pushes must not race. Newer runs supersede the group rather than queuing.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Checkout release tag
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '24.x'
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@yansha-os'
+          ref: ${{ github.event.release.tag_name }}
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10.17.0
 
-      - name: Install Dependencies
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm run typecheck
+      - name: Typecheck source
+        run: pnpm typecheck
 
-      - name: Build & Package Artifacts
-        run: node scripts/release.js
+      - name: Run tests
+        run: pnpm test
 
-      - name: Publish @yansha-os/contracts to GitHub Packages
-        working-directory: packages/contracts
-        run: npm publish --access public
+      - name: Validate and prepare exact release artifacts
+        run: pnpm build:release "${{ github.event.release.tag_name }}"
+
+      - name: Publish contracts artifact
+        run: npm publish release-artifacts/yansha-os-contracts-*.tgz --access public
+
+      - name: Publish platform artifact
+        run: npm publish release-artifacts/yansha-os-platform-*.tgz --access public
+
+      - name: Publish UI artifact
+        run: npm publish release-artifacts/yansha-os-ui-*.tgz --access public
+
+      - name: Attach validated artifacts to release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish @yansha-os/platform to GitHub Packages
-        working-directory: packages/platform
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish @yansha-os/ui to GitHub Packages
-        working-directory: packages/ui
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          files: release-artifacts/*.tgz
-          generate_release_notes: true
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" release-artifacts/*.tgz --clobber

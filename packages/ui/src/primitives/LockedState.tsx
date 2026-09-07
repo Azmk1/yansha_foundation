@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
-import { StatusPill } from "./StatusPill";
+import { StatusPill } from "./StatusPill.js";
 
 /**
  * Gated surface treatment for a feature that has not been unlocked yet.

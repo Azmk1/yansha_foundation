@@ -9,10 +9,18 @@
   "scripts": {
     "typecheck": "node scripts/typecheck.js",
     "test": "vitest run",
+    "build": "node scripts/build.js",
+    "pack:artifacts": "node scripts/package.js pack",
+    "validate:packages": "node scripts/package.js validate",
+    "smoke:consumer": "node scripts/consumer-smoke.js",
+    "check:version": "node scripts/check-version.js",
+    "preflight:release": "node scripts/release-preflight.js",
     "build:release": "node scripts/release.js"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
     "jsdom": "^30.0.1",
+    "tailwindcss": "4.3.3",
     "vitest": "^5.0.0"
   }
 }

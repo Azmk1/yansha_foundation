@@ -1,5 +1,5 @@
-import { clampProgressPercent } from "./progress";
-import type { Accent } from "../tokens/accent";
+import { clampProgressPercent } from "./progress.js";
+import type { Accent } from "../tokens/accent.js";
 
 /**
  * Fill recipe per accent, expressed against the token layer rather than the raw

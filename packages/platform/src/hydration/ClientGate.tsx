@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useHydrated } from "./useHydrated";
+import { useHydrated } from "./useHydrated.js";
 
 /**
  * Neutral client-side hydration gate.

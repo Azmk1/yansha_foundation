@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { accentText, type Accent } from "../tokens/accent";
+import { accentText, type Accent } from "../tokens/accent.js";
 
 export interface TabItem<T extends string = string> {
   id: T;

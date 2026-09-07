@@ -33,15 +33,32 @@ Yansha Foundation is not:
 pnpm install --frozen-lockfile   # reproducible install (never skip this for CI)
 pnpm typecheck                   # typecheck every package
 pnpm test                        # run the behavioral test suite (Vitest)
+pnpm build                       # emit ESM/declarations and compiled UI CSS
+pnpm pack:artifacts              # create the exact release tarballs
+pnpm validate:packages           # inspect packed contents and export targets
+pnpm smoke:consumer              # install and exercise those tarballs in a temporary consumer
 ```
+
+Published UI styles are self-contained CSS; consumers import them directly:
+
+```css
+@import "@yansha-os/ui/styles";
+```
+
+The stylesheet supplies resilient system fallbacks through `--font-display` and `--font-body`.
+Applications may override those variables; Foundation does not ship font binaries.
 
 ## Publishing
 
-Packages publish to **GitHub Packages** (`npm.pkg.github.com`) on a `v*` tag
-push, via `.github/workflows/release.yml`. Generated tarballs under
+Packages are prepared for publication to the **public npm registry** (`registry.npmjs.org`) by a
+published GitHub Release, via `.github/workflows/release.yml`. The owner must first create or
+secure the `@yansha-os` npm organization scope and configure one npm trusted publisher for each
+package, pointing at this repository and release workflow. Generated tarballs under
 `release-artifacts/` are build output, never source-controlled content.
 
-## Archived material
+The repository currently has no `LICENSE` file. The owner must choose and add an
+explicit license before broader open-source distribution.
+
 
 Historical code and instructions live under `archive/` and `docs/archive/`.
 Everything there is **historical** and does **not** define current repository

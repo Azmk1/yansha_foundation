@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { accentGlow, accentText, type Accent } from "../tokens/accent";
+import { accentGlow, accentText, type Accent } from "../tokens/accent.js";
 
 /**
  * The bracketed system-readout header used by every canonical panel.

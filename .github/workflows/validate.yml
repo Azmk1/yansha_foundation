@@ -36,3 +36,15 @@ jobs:
 
       - name: Tests
         run: pnpm test
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Pack exact artifacts
+        run: pnpm pack:artifacts
+
+      - name: Validate exact artifacts
+        run: pnpm validate:packages
+
+      - name: Smoke-test exact artifacts
+        run: pnpm smoke:consumer

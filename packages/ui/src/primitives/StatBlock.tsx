@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { accentGlow, accentText, type Accent } from "../tokens/accent";
+import { accentGlow, accentText, type Accent } from "../tokens/accent.js";
 
 /**
  * A single numeric readout: label above, monospaced-feeling value below.
