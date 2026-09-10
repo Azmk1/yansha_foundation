@@ -98,7 +98,16 @@ function validate(inputTarballs) {
       throw new Error("@yansha-os/ui: React peer contract is missing or changed");
     }
     const required = ["package/dist/index.js", "package/dist/index.d.ts"];
-    if (manifest.name === "@yansha-os/ui") required.push("package/dist/styles/system.css");
+    if (manifest.name === "@yansha-os/ui") {
+      required.push("package/dist/styles/system.css");
+      // Promoted primitives must ship as artifacts, not just as exports.
+      required.push(
+        "package/dist/navigation/SystemRing.js",
+        "package/dist/navigation/SystemRing.d.ts",
+        "package/dist/navigation/system-ring.js",
+        "package/dist/navigation/system-ring.d.ts"
+      );
+    }
     for (const entry of required) {
       if (!entries.has(entry)) throw new Error(`${manifest.name}: required file missing ${entry}`);
     }
@@ -107,6 +116,12 @@ function validate(inputTarballs) {
       if (!entry.startsWith("package/")) throw new Error(`${manifest.name}: unsafe entry ${entry}`);
       if (/\.(?:ts|tsx)$/.test(entry) && !/\.d\.ts$/.test(entry)) {
         throw new Error(`${manifest.name}: raw TypeScript leaked into artifact: ${entry}`);
+      }
+      if (manifest.name === "@yansha-os/ui" && entry.endsWith("styles/system.css")) {
+        const css = entries.get(entry).toString("utf8");
+        if (!css.includes(".system-ring")) {
+          throw new Error("@yansha-os/ui: System Ring styles missing from stylesheet");
+        }
       }
       if (/\/(?:src|archive|docs|node_modules)\//.test(entry) || /(?:\.test|__tests__|tsconfig)/.test(entry)) {
         throw new Error(`${manifest.name}: unintended published file ${entry}`);

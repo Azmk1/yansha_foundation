@@ -1,5 +1,10 @@
 # Yansha Foundation
 
+**The shared essentials layer for Yansha applications** — premium reusable Yansha UI,
+small shared runtime/platform utilities, genuinely shared contracts, and canonical
+engineering standards that help AI coding agents work correctly across Yansha
+repositories. See `docs/engineering/foundation-charter.md`.
+
 Shared technology whose demonstrated reuse, interoperability, or
 engineering-policy value justifies centralized ownership across Yansha products.
 
@@ -19,7 +24,12 @@ Yansha Foundation is not:
 | --- | --- |
 | `@yansha-os/contracts` | Shared type contracts, including the `YanshaOSManifest`. |
 | `@yansha-os/platform` | Generic runtime utilities (dates, JSON, RNG, hydration, clock). |
-| `@yansha-os/ui` | Shared visual primitives and design-system tokens. |
+| `@yansha-os/ui` | Shared visual primitives, design-system tokens, and navigation primitives (System Ring). |
+
+## Engineering standards
+
+Canonical engineering knowledge for Yansha repositories and AI coding agents lives in
+`standards/` (see `AGENTS.md` for the routing contract).
 
 ## Runtime requirements
 
@@ -47,6 +57,17 @@ Published UI styles are self-contained CSS; consumers import them directly:
 
 The stylesheet supplies resilient system fallbacks through `--font-display` and `--font-body`.
 Applications may override those variables; Foundation does not ship font binaries.
+
+## UI laboratory
+
+`labs/ui` is a private, non-published Vite playground for prototyping reusable Yansha UI
+patterns (currently the System Ring) before they graduate into `@yansha-os/ui`:
+
+```bash
+pnpm lab:typecheck
+pnpm lab:build
+pnpm lab:dev
+```
 
 ## Publishing
 

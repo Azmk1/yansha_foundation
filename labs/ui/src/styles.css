@@ -1,0 +1,254 @@
+/* Yansha UI Laboratory — System Ring experiment.
+   Visual language comes from @yansha-os/ui tokens; the lab adds only the
+   ring's own geometry and the demo shell. */
+
+.lab-shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lab-header h1 {
+  margin: 0;
+  color: var(--color-sysblue);
+  text-shadow: var(--text-glow-blue);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+.lab-subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.lab-note {
+  border: 1px solid var(--panel-border-blue);
+  background: rgba(63, 216, 255, 0.05);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  clip-path: var(--panel-cut);
+}
+
+.lab-stage {
+  position: relative;
+  min-height: 340px;
+  border: 1px dashed var(--panel-border-blue);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(63, 216, 255, 0.06), transparent 65%),
+    rgba(10, 16, 36, 0.55);
+  clip-path: var(--panel-cut);
+  display: grid;
+  place-items: center;
+  outline-offset: -3px;
+}
+
+.lab-stage:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+}
+
+.lab-stage-hint {
+  color: var(--color-text-faint);
+  font-size: 0.85rem;
+  max-width: 34ch;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+.lab-events h2 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--color-sysblue);
+  margin: 0 0 0.5rem;
+}
+
+.lab-events-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lab-events-empty {
+  color: var(--color-text-faint);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.lab-footer {
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: 0.75rem;
+}
+
+/* ── System Ring ─────────────────────────────────────────────────────
+   A positioned circular menu. The container is translate()d by half its
+   diameter so `left/top` is the ring's CENTER, matching where the pointer
+   summoned it. Items sit on the orbit via rotation; labels counter-rotate
+   so text stays upright. */
+
+.system-ring {
+  position: fixed;
+  width: var(--ring-diameter);
+  height: var(--ring-diameter);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  /* Radial glass: layered translucency, fine technical border, restrained
+     cyan edge — never a glowing bloom. */
+  background:
+    radial-gradient(circle at 50% 42%, rgba(63, 216, 255, 0.09), transparent 58%),
+    rgba(7, 11, 24, 0.82);
+  border: 1px solid rgba(63, 216, 255, 0.35);
+  box-shadow:
+    0 0 24px rgba(63, 216, 255, 0.14),
+    inset 0 0 32px rgba(63, 216, 255, 0.05);
+  backdrop-filter: blur(10px);
+  z-index: var(--z-modal);
+  animation: ring-materialize var(--duration-fast) var(--ease-system) both;
+}
+
+@keyframes ring-materialize {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.ring-orbit {
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(63, 216, 255, 0.14);
+  pointer-events: none;
+}
+
+.ring-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: rgba(63, 216, 255, 0.6);
+  pointer-events: none;
+}
+
+.ring-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Place on the orbit: rotate to the item's angle, push out to radius,
+     counter-rotate so the label stays horizontal. */
+  transform:
+    rotate(var(--ring-angle))
+    translateY(calc(var(--ring-diameter) / -2 + 52px))
+    rotate(calc(var(--ring-angle) * -1));
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 84px;
+  padding: 8px 4px;
+  background: rgba(10, 16, 36, 0.9);
+  border: 1px solid rgba(63, 216, 255, 0.28);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  color: var(--color-text-primary);
+  font-family: var(--font-display, "Orbitron"), sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+
+.ring-item:hover,
+.ring-item[data-focused] {
+  border-color: var(--color-sysblue);
+  background: rgba(63, 216, 255, 0.12);
+  color: #fff;
+}
+
+.ring-item[data-focused] {
+  box-shadow: 0 0 14px rgba(63, 216, 255, 0.28);
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-inset);
+}
+
+.ring-item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ring-item-icon {
+  font-size: 0.9rem;
+  color: var(--color-sysblue);
+  line-height: 1;
+}
+
+.ring-item-back {
+  left: 50%;
+  top: 50%;
+  /* The base item's orbital transform is replaced: Back sits at the center,
+     and the `translate: -50% -50%` property alone centers it there. */
+  transform: none;
+  width: 76px;
+  border-color: rgba(168, 85, 247, 0.5);
+  color: var(--color-syspurple);
+}
+
+.ring-item-back .ring-item-icon {
+  color: var(--color-syspurple);
+}
+
+.ring-item-back[data-focused],
+.ring-item-back:hover {
+  border-color: var(--color-syspurple);
+  background: rgba(168, 85, 247, 0.14);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+}
+
+.ring-item-back[data-focused] {
+  outline-color: var(--color-syspurple);
+}
+
+.ring-item-label {
+  pointer-events: none;
+}
+
+/* Coarse pointers get app-owned navigation; the ring chrome is never the
+   mobile control. Keep the demo honest on touch devices. */
+@media (pointer: coarse) {
+  .lab-stage-hint::after {
+    content: " (coarse pointer: ring deferred to app navigation)";
+    color: var(--color-sysgold);
+  }
+}
+
+/* Entrance motion only; reduced motion keeps all meaning, loses the scale. */
+@media (prefers-reduced-motion: reduce) {
+  .system-ring {
+    animation: none;
+  }
+
+  .ring-item,
+  .ring-item-back {
+    transition: none;
+  }
+}

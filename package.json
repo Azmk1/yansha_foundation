@@ -13,6 +13,9 @@
     "pack:artifacts": "node scripts/package.js pack",
     "validate:packages": "node scripts/package.js validate",
     "smoke:consumer": "node scripts/consumer-smoke.js",
+    "lab:typecheck": "node scripts/lab.js typecheck",
+    "lab:build": "node scripts/lab.js build",
+    "lab:dev": "node scripts/lab.js dev",
     "check:version": "node scripts/check-version.js",
     "preflight:release": "node scripts/release-preflight.js",
     "build:release": "node scripts/release.js"

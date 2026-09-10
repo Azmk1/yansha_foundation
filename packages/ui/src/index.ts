@@ -5,6 +5,10 @@ export * from "./tokens/accent.js";
 export * from "./a11y/focus-trap.js";
 export * from "./a11y/modal-stack.js";
 
+// Navigation
+export * from "./navigation/system-ring.js";
+export { SystemRing, type SystemRingProps } from "./navigation/SystemRing.js";
+
 // Visual Primitives
 export * from "./primitives/SystemPanel.js";
 export * from "./primitives/SystemButton.js";

@@ -1,0 +1,21 @@
+{
+  "name": "@yansha-os/ui-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@yansha-os/ui": "workspace:*",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "19.2.7",
+    "typescript": "^5",
+    "vite": "8.2.2"
+  }
+}

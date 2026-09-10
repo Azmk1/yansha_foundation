@@ -68,7 +68,7 @@ function smoke() {
 import React from "react";
 import type { YanshaOSManifest } from "@yansha-os/contracts";
 import { keyToDate, mulberry32, safeJsonParse } from "@yansha-os/platform";
-import { SystemButton } from "@yansha-os/ui";
+import { SystemButton, SystemRing } from "@yansha-os/ui";
 
 const manifest: YanshaOSManifest = {
   id: "core",
@@ -84,17 +84,28 @@ export const element = React.createElement(SystemButton, {
   "aria-label": manifest.name,
   children: parsed.ok ? String(random) : date.toISOString(),
 });
+export const ringElement = React.createElement(SystemRing, {
+  items: [
+    { id: "home", label: "Home" },
+    { id: "library", label: "Library", children: [{ id: "browse", label: "Browse" }] },
+  ],
+  onSelect: () => {},
+});
 `);
     fs.writeFileSync(path.join(consumer, "runtime.mjs"), `
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { safeJsonParse } from "@yansha-os/platform";
-import { SystemButton } from "@yansha-os/ui";
+import { SystemButton, SystemRing } from "@yansha-os/ui";
 const cssEntry = await import.meta.resolve("@yansha-os/ui/styles");
 if (!cssEntry.endsWith("/dist/styles/system.css")) throw new Error("CSS export did not resolve to the published stylesheet");
 if (!safeJsonParse('{"ok":true}', {}).ok) throw new Error("platform runtime failed");
 const html = renderToStaticMarkup(React.createElement(SystemButton, { children: "Packed" }));
 if (!html.includes("system-btn") || !html.includes("Packed")) throw new Error("UI render failed");
+// SystemRing is closed until summoned, so a static render must produce the
+// boundary component with no menu chrome (no router, no runtime machinery).
+const ringHtml = renderToStaticMarkup(React.createElement(SystemRing, { items: [{ id: "a", label: "A" }], onSelect: () => {} }));
+if (ringHtml !== "") throw new Error("SystemRing unexpectedly rendered while closed");
 `);
     fs.writeFileSync(path.join(consumer, "styles.css"), `@import "@yansha-os/ui/styles";\n:root { --color-accent: #ff00aa; }\n`);
 
@@ -124,7 +135,7 @@ if (!html.includes("system-btn") || !html.includes("Packed")) throw new Error("U
       path.join(consumer, "node_modules", "@yansha-os", "ui", "dist", "styles", "system.css"),
       "utf8"
     );
-    for (const required of ["--color-surface-base", "prefers-reduced-motion", "@keyframes system-fade"]) {
+    for (const required of ["--color-surface-base", "prefers-reduced-motion", "@keyframes system-fade", ".system-ring", "ring-materialize"]) {
       if (!css.includes(required)) throw new Error(`UI CSS is missing ${required}`);
     }
     if (css.includes("recharts-")) throw new Error("foreign Recharts CSS leaked into core CSS");

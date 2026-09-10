@@ -504,7 +504,8 @@ h1, h2, h3, .font-display {
   .animate-spin,
   .animate-ping,
   .animate-pulse,
-  .animate-bounce {
+  .animate-bounce,
+  .system-ring {
     animation: none !important;
   }
 
@@ -525,6 +526,148 @@ h1, h2, h3, .font-display {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── System Ring ───────────────────────────────────────────────────
+   Persistent radial navigation (packages/ui/src/navigation). The container
+   is translate()d by half its diameter so `left/top` is the ring's CENTER,
+   matching where the pointer summoned it. Items sit on the orbit via
+   rotation; labels counter-rotate so text stays upright. Radial glass:
+   layered translucency, fine technical border, restrained cyan edge — never
+   a glowing bloom. */
+.system-ring {
+  position: fixed;
+  width: var(--ring-diameter, 300px);
+  height: var(--ring-diameter, 300px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(63, 216, 255, 0.09), transparent 58%),
+    rgba(7, 11, 24, 0.82);
+  border: 1px solid rgba(63, 216, 255, 0.35);
+  box-shadow:
+    0 0 24px rgba(63, 216, 255, 0.14),
+    inset 0 0 32px rgba(63, 216, 255, 0.05);
+  backdrop-filter: blur(10px);
+  z-index: var(--z-modal);
+  animation: ring-materialize var(--duration-fast) var(--ease-system) both;
+}
+
+@keyframes ring-materialize {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.ring-orbit {
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(63, 216, 255, 0.14);
+  pointer-events: none;
+}
+
+.ring-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: rgba(63, 216, 255, 0.6);
+  pointer-events: none;
+}
+
+.ring-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Place on the orbit: rotate to the item's angle, push out to radius,
+     counter-rotate so the label stays horizontal. */
+  transform:
+    rotate(var(--ring-angle))
+    translateY(calc(var(--ring-diameter, 300px) / -2 + 52px))
+    rotate(calc(var(--ring-angle) * -1));
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 84px;
+  padding: 8px 4px;
+  background: rgba(10, 16, 36, 0.9);
+  border: 1px solid rgba(63, 216, 255, 0.28);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  color: var(--color-text-primary);
+  font-family: var(--font-display, "Orbitron"), sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard);
+}
+
+.ring-item:hover,
+.ring-item[data-focused] {
+  border-color: var(--color-sysblue);
+  background: rgba(63, 216, 255, 0.12);
+  color: #fff;
+}
+
+.ring-item[data-focused] {
+  box-shadow: 0 0 14px rgba(63, 216, 255, 0.28);
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset-inset);
+}
+
+.ring-item:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ring-item-icon {
+  font-size: 0.9rem;
+  color: var(--color-sysblue);
+  line-height: 1;
+}
+
+.ring-item-back {
+  left: 50%;
+  top: 50%;
+  /* The base item's orbital transform is replaced: Back sits at the center,
+     and the `translate: -50% -50%` property alone centers it there. */
+  transform: none;
+  width: 76px;
+  border-color: rgba(168, 85, 247, 0.5);
+  color: var(--color-syspurple);
+}
+
+.ring-item-back .ring-item-icon {
+  color: var(--color-syspurple);
+}
+
+.ring-item-back[data-focused],
+.ring-item-back:hover {
+  border-color: var(--color-syspurple);
+  background: rgba(168, 85, 247, 0.14);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+}
+
+.ring-item-back[data-focused] {
+  outline-color: var(--color-syspurple);
+}
+
+.ring-item-label {
+  pointer-events: none;
+}
+
+/* The ring is desktop-only by summon design: on coarse pointers the summon
+   listener is never registered, so this chrome can never appear there. */
 
 /* Thin System scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }

@@ -34,11 +34,19 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      - name: Build packages
+        run: pnpm build
+
+      # Lab tests consume the built @yansha-os/ui artifact, so build must
+      # precede tests.
       - name: Tests
         run: pnpm test
 
-      - name: Build packages
-        run: pnpm build
+      - name: Typecheck UI lab
+        run: pnpm lab:typecheck
+
+      - name: Build UI lab
+        run: pnpm lab:build
 
       - name: Pack exact artifacts
         run: pnpm pack:artifacts
